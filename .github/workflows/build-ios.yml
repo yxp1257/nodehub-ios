@@ -50,6 +50,9 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
           if find "$APP" -name '*.appex' | grep -q .; then echo 'Unexpected app extension found'; exit 1; fi
           test -f "$APP/Assets.car" || { echo 'App icon Assets.car missing'; exit 1; }
+          # MAUI 场景配置名必须是魔术字符串，写错窗口不创建、打开黑屏（v1.0 实测教训）
+          grep -aq '__MAUI_DEFAULT_SCENE_CONFIGURATION__' "$APP/Info.plist" || { echo 'Scene configuration name wrong: black screen'; exit 1; }
+          grep -aq 'UIApplicationSceneManifest' "$APP/Info.plist" || { echo 'Scene manifest missing'; exit 1; }
           mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
           cd dist && zip -qry NodeHub-unsigned.ipa Payload && rm -rf Payload

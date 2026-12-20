@@ -35,7 +35,9 @@
 			<array>
 				<dict>
 					<key>UISceneConfigurationName</key>
-					<string>Default Configuration</string>
+					<!-- 必须是 MAUI 的魔术字符串：MauiUISceneDelegate.WillConnect 只认这个名字，
+					     写成别的名字（如 Default Configuration）窗口永远不创建，打开就是黑屏 -->
+					<string>__MAUI_DEFAULT_SCENE_CONFIGURATION__</string>
 					<key>UISceneDelegateClassName</key>
 					<string>SceneDelegate</string>
 				</dict>

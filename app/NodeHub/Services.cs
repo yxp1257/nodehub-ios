@@ -11,22 +11,23 @@ namespace NodeHub;
 // ── 设置（仓库数 / 天数 / 模式存 Preferences，Token 存钥匙串）──
 public static class AppSettings
 {
+	// Preferences 读取在启动路径上，全部兜底：读不到就用默认值，绝不拖死首屏
 	public static int RepoCount
 	{
-		get => Math.Clamp(Preferences.Default.Get("repo_count", 10), 5, 50);
-		set => Preferences.Default.Set("repo_count", Math.Clamp(value, 5, 50));
+		get { try { return Math.Clamp(Preferences.Default.Get("repo_count", 10), 5, 50); } catch { return 10; } }
+		set { try { Preferences.Default.Set("repo_count", Math.Clamp(value, 5, 50)); } catch { } }
 	}
 
 	public static int InactiveDays
 	{
-		get => Math.Clamp(Preferences.Default.Get("inactive_days", 7), 1, 60);
-		set => Preferences.Default.Set("inactive_days", Math.Clamp(value, 1, 60));
+		get { try { return Math.Clamp(Preferences.Default.Get("inactive_days", 7), 1, 60); } catch { return 7; } }
+		set { try { Preferences.Default.Set("inactive_days", Math.Clamp(value, 1, 60)); } catch { } }
 	}
 
 	public static string Mode
 	{
-		get => Preferences.Default.Get("mode", "标准");
-		set => Preferences.Default.Set("mode", value);
+		get { try { return Preferences.Default.Get("mode", "标准"); } catch { return "标准"; } }
+		set { try { Preferences.Default.Set("mode", value); } catch { } }
 	}
 
 	private const string TokenKey = "github_token";
@@ -100,7 +101,8 @@ public static class FavoritesStore
 					.Select(l => new FavoriteLink(l.Name, l.Url, l.Type, l.NodeCount)).ToList()));
 			nowFavorite = true;
 		}
-		AtomicFile.Write(FilePath, JsonSerializer.Serialize(list, AppJsonContext.Default.ListFavoriteRepo));
+		try { AtomicFile.Write(FilePath, JsonSerializer.Serialize(list, AppJsonContext.Default.ListFavoriteRepo)); }
+		catch { /* 落盘失败不影响本次收藏状态 */ }
 		return nowFavorite;
 	}
 
@@ -151,7 +153,8 @@ public static class HistoryStore
 		var cutoff = DateTime.UtcNow.AddDays(-ExcludeDays).Ticks;
 		foreach (var key in map.Where(kv => kv.Value < cutoff).Select(kv => kv.Key).ToList())
 			map.Remove(key);
-		AtomicFile.Write(FilePath, JsonSerializer.Serialize(map, AppJsonContext.Default.DictionaryStringInt64));
+		try { AtomicFile.Write(FilePath, JsonSerializer.Serialize(map, AppJsonContext.Default.DictionaryStringInt64)); }
+		catch { /* 落盘失败下次重搜即可 */ }
 	}
 
 	public static void Clear()

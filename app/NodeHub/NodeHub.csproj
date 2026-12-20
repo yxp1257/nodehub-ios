@@ -16,10 +16,14 @@
 		<ApplicationId>com.yxp.nodehub</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+
+		<!-- v1.0.1 黑屏修复的预防项：关裁剪换可靠性，体积变大可接受。
+		     core/YamlDotNet 有反射路径，不裁剪可整类消除「被剪掉才在真机爆」的问题 -->
+		<PublishTrimmed>false</PublishTrimmed>
 	</PropertyGroup>
 
 	<ItemGroup>
