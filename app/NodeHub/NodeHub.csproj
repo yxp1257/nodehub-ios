@@ -21,9 +21,8 @@
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 
-		<!-- v1.0.1 黑屏修复的预防项：关裁剪换可靠性，体积变大可接受。
-		     core/YamlDotNet 有反射路径，不裁剪可整类消除「被剪掉才在真机爆」的问题 -->
-		<MtouchLink>None</MtouchLink>
+		<!-- 注：曾试 MtouchLink=None 关裁剪，云编译 AOT 全部程序集 30 分钟未完，已撤回。
+		     黑屏根因是场景配置名，与裁剪无关；core/YamlDotNet 已用 TrimmerRootAssembly 整包保留 -->
 	</PropertyGroup>
 
 	<ItemGroup>
