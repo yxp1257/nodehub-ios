@@ -24,7 +24,8 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.png" />
+		<!-- 位图图标默认不自动缩放，必须显式 Resize 才会生成 iOS 各尺寸 -->
+		<MauiIcon Include="Resources\AppIcon\appicon.png" Resize="true" BaseSize="1024,1024" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.png" Color="#FFFFFF" BaseSize="128,128" />

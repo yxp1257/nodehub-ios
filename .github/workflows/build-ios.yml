@@ -49,6 +49,7 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
           if find "$APP" -name '*.appex' | grep -q .; then echo 'Unexpected app extension found'; exit 1; fi
+          test -f "$APP/Assets.car" || { echo 'App icon Assets.car missing'; exit 1; }
           mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
           cd dist && zip -qry NodeHub-unsigned.ipa Payload && rm -rf Payload

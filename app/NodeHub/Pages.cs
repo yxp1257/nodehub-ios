@@ -238,7 +238,7 @@ public class DiscoverPage : ToastPage
 			if (outcome.Error != null && outcome.Repos.Count == 0)
 			{
 				SetBusy(false);
-				await DisplayAlert("没搜到", outcome.Error, "好");
+				await DisplayAlertAsync("没搜到", outcome.Error, "好");
 				return;
 			}
 			_repos = outcome.Repos;
@@ -257,7 +257,7 @@ public class DiscoverPage : ToastPage
 		catch (Exception ex)
 		{
 			SetBusy(false);
-			await DisplayAlert("搜索失败", $"出了点问题：{ex.Message}\n检查网络，或先打开代理/VPN 再试。", "好");
+			await DisplayAlertAsync("搜索失败", $"出了点问题：{ex.Message}\n检查网络，或先打开代理/VPN 再试。", "好");
 		}
 		finally
 		{
@@ -299,7 +299,7 @@ public class DiscoverPage : ToastPage
 		catch (Exception ex)
 		{
 			SetBusy(false);
-			await DisplayAlert("合并失败", ex.Message, "好");
+			await DisplayAlertAsync("合并失败", ex.Message, "好");
 		}
 		finally
 		{
