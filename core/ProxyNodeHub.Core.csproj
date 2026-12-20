@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+    <Content Include="known_repos.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- iOS 宿主适配（本地最小改动）：同时嵌入资源，App 包内无散文件时 KnownRepoLoader 读嵌入副本 -->
+    <EmbeddedResource Include="known_repos.json" LogicalName="known_repos.json" />
+  </ItemGroup>
+</Project>

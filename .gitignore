@@ -1,0 +1,5 @@
+bin/
+obj/
+dist/
+*.ipa
+.DS_Store
