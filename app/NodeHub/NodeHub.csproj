@@ -23,7 +23,7 @@
 
 		<!-- v1.0.1 黑屏修复的预防项：关裁剪换可靠性，体积变大可接受。
 		     core/YamlDotNet 有反射路径，不裁剪可整类消除「被剪掉才在真机爆」的问题 -->
-		<PublishTrimmed>false</PublishTrimmed>
+		<MtouchLink>None</MtouchLink>
 	</PropertyGroup>
 
 	<ItemGroup>
