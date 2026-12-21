@@ -61,6 +61,7 @@ public class DiscoverPage : ToastPage
 	private readonly Button _mergeButton;
 	private readonly Label _emptyLabel;
 	private readonly Label _resultsHeader;
+	private readonly Label _scoreNote;
 	private readonly VerticalStackLayout _resultsStack = new() { Spacing = 10 };
 	private List<RepoInfo> _repos = new();
 	private bool _searched;
@@ -166,6 +167,8 @@ public class DiscoverPage : ToastPage
 
 		_resultsHeader = Ui.Text("搜索结果", 16, bold: true);
 		_resultsHeader.IsVisible = false;
+		_scoreNote = Ui.Text("圆圈数字 = 活跃度评分（满分100，看仓库更新勤不勤）", 12, color: Ui.Muted);
+		_scoreNote.IsVisible = false;
 
 		_mergeButton = new Button
 		{
@@ -190,6 +193,7 @@ public class DiscoverPage : ToastPage
 		body.Add(Ui.Card(searchCardStack, 20));
 		body.Add(_emptyLabel);
 		body.Add(_resultsHeader);
+		body.Add(_scoreNote);
 		body.Add(_resultsStack);
 		body.Add(_mergeButton);
 		body.Add(mergeHint);
@@ -270,6 +274,7 @@ public class DiscoverPage : ToastPage
 	{
 		_emptyLabel.IsVisible = !_searched;
 		_resultsHeader.IsVisible = _repos.Count > 0;
+		_scoreNote.IsVisible = _repos.Count > 0;
 		_mergeButton.IsVisible = _repos.Count > 0;
 		_mergeButton.Text = "复制合并订阅（下载并去重）";
 		_resultsStack.Children.Clear();
@@ -351,20 +356,25 @@ public class FavoritesPage : ToastPage
 // ── 设置页 ──
 public class SettingsPage : ToastPage
 {
-	private readonly Label _countValue = Ui.Text("", 15, bold: true);
-	private readonly Label _daysValue = Ui.Text("", 15, bold: true);
+	private readonly Entry _countEntry = NumberEntry();
+	private readonly Entry _daysEntry = NumberEntry();
 	private readonly Entry _tokenEntry;
 	private readonly Label _tokenStatus = Ui.Text("", 12, color: Ui.Muted);
 
 	public SettingsPage()
 	{
 		var cardStack = new VerticalStackLayout { Spacing = 4 };
-		cardStack.Add(StepperRow("每次分析仓库数", _countValue,
+		cardStack.Add(StepperRow("每次分析仓库数", "可填 5–50，点数字直接改", _countEntry,
 			() => { AppSettings.RepoCount -= 5; RefreshValues(); },
 			() => { AppSettings.RepoCount += 5; RefreshValues(); }));
-		cardStack.Add(StepperRow("只看近几天更新", _daysValue,
+		cardStack.Add(StepperRow("只看近几天更新", "可填 1–60，点数字直接改", _daysEntry,
 			() => { AppSettings.InactiveDays -= 1; RefreshValues(); },
 			() => { AppSettings.InactiveDays += 1; RefreshValues(); }));
+		// 点数字改写：回车或失焦时保存，钳制在 AppSettings 里做；无效/为空恢复原值
+		_countEntry.Completed += (_, _) => CommitCount();
+		_countEntry.Unfocused += (_, _) => CommitCount();
+		_daysEntry.Completed += (_, _) => CommitDays();
+		_daysEntry.Unfocused += (_, _) => CommitDays();
 
 		var tokenTitle = Ui.Text("GitHub Token（可选）", 15);
 		tokenTitle.Margin = new Thickness(0, 14, 0, 0);
@@ -442,18 +452,51 @@ public class SettingsPage : ToastPage
 
 	private void RefreshValues()
 	{
-		_countValue.Text = AppSettings.RepoCount.ToString();
-		_daysValue.Text = AppSettings.InactiveDays.ToString();
+		_countEntry.Text = AppSettings.RepoCount.ToString();
+		_daysEntry.Text = AppSettings.InactiveDays.ToString();
+	}
+
+	private void CommitCount()
+	{
+		if (int.TryParse(_countEntry.Text?.Trim(), out var value))
+		{
+			AppSettings.RepoCount = value; // setter 钳制 5–50
+			if (AppSettings.RepoCount != value) Toast($"仓库数范围 5–50，已调到 {AppSettings.RepoCount}");
+		}
+		RefreshValues(); // 无效/为空也走这里，恢复成当前值
+	}
+
+	private void CommitDays()
+	{
+		if (int.TryParse(_daysEntry.Text?.Trim(), out var value))
+		{
+			AppSettings.InactiveDays = value; // setter 钳制 1–60
+			if (AppSettings.InactiveDays != value) Toast($"天数范围 1–60，已调到 {AppSettings.InactiveDays}");
+		}
+		RefreshValues();
+	}
+
+	private static Entry NumberEntry()
+	{
+		var entry = new Entry
+		{
+			Keyboard = Keyboard.Numeric,
+			FontSize = 15,
+			FontAttributes = FontAttributes.Bold,
+			HorizontalTextAlignment = TextAlignment.Center,
+			WidthRequest = 52,
+			VerticalOptions = LayoutOptions.Center,
+			BackgroundColor = Colors.Transparent
+		};
+		entry.SetAppThemeColor(Entry.TextColorProperty, Colors.Black, Colors.White);
+		return entry;
 	}
 
 	private async Task RefreshTokenStatusAsync() =>
 		_tokenStatus.Text = await AppSettings.HasTokenAsync() ? "当前状态：已保存 Token" : "当前状态：未填 Token";
 
-	private static Grid StepperRow(string label, Label valueLabel, Action onMinus, Action onPlus)
+	private static Grid StepperRow(string label, string hint, Entry valueEntry, Action onMinus, Action onPlus)
 	{
-		valueLabel.HorizontalTextAlignment = TextAlignment.Center;
-		valueLabel.WidthRequest = 34;
-		valueLabel.VerticalOptions = LayoutOptions.Center;
 
 		Button Round(string text, Action action)
 		{
@@ -469,7 +512,7 @@ public class SettingsPage : ToastPage
 
 		var stepper = new HorizontalStackLayout { Spacing = 8, VerticalOptions = LayoutOptions.Center };
 		stepper.Add(Round("−", onMinus));
-		stepper.Add(valueLabel);
+		stepper.Add(valueEntry);
 		stepper.Add(Round("+", onPlus));
 
 		var row = new Grid
@@ -481,9 +524,10 @@ public class SettingsPage : ToastPage
 			},
 			Padding = new Thickness(0, 8)
 		};
-		var title = Ui.Text(label, 15);
-		title.VerticalOptions = LayoutOptions.Center;
-		row.Add(title, 0, 0);
+		var titleStack = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
+		titleStack.Add(Ui.Text(label, 15));
+		titleStack.Add(Ui.Text(hint, 11, color: Ui.Muted));
+		row.Add(titleStack, 0, 0);
 		row.Add(stepper, 1, 0);
 		return row;
 	}

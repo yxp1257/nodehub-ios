@@ -16,8 +16,8 @@
 		<ApplicationId>com.yxp.nodehub</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
-		<ApplicationVersion>2</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.2</ApplicationDisplayVersion>
+		<ApplicationVersion>3</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 
@@ -29,6 +29,11 @@
 		<!-- App Icon -->
 		<!-- 位图图标默认不自动缩放，必须显式 Resize 才会生成 iOS 各尺寸 -->
 		<MauiIcon Include="Resources\AppIcon\appicon.png" Resize="true" BaseSize="1024,1024" />
+
+		<!-- 底部标签图标：黑色模板图，iOS 按 Selected/UnselectedTabColor 染色（选中绿、未选中灰） -->
+		<MauiImage Update="Resources\Images\tab_discover.svg" BaseSize="25,25" />
+		<MauiImage Update="Resources\Images\tab_favorites.svg" BaseSize="25,25" />
+		<MauiImage Update="Resources\Images\tab_settings.svg" BaseSize="25,25" />
 
 		<!-- Splash Screen -->
 		<!-- 启动图纯色无图标无文字，与主界面背景一致（用户 2026-12-21 定） -->

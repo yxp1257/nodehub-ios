@@ -24,9 +24,9 @@ public class App : Application
 				UnselectedTabColor = Ui.Muted
 			};
 			tabs.SetAppThemeColor(TabbedPage.BarBackgroundColorProperty, Colors.White, Color.FromArgb("#1C1C1E"));
-			tabs.Children.Add(SafePage<DiscoverPage>("发现"));
-			tabs.Children.Add(SafePage<FavoritesPage>("收藏"));
-			tabs.Children.Add(SafePage<SettingsPage>("设置"));
+			tabs.Children.Add(SafePage<DiscoverPage>("发现", "tab_discover.png"));
+			tabs.Children.Add(SafePage<FavoritesPage>("收藏", "tab_favorites.png"));
+			tabs.Children.Add(SafePage<SettingsPage>("设置", "tab_settings.png"));
 			return new Window(tabs);
 		}
 		catch (Exception ex)
@@ -37,11 +37,12 @@ public class App : Application
 	}
 
 	// 单个页面构造失败只坏这一页，其余页照常打开，错误直接显示在该页供截图
-	private static Page SafePage<T>(string title) where T : Page, new()
+	private static Page SafePage<T>(string title, string icon) where T : Page, new()
 	{
 		try
 		{
-			var page = new T { Title = title };
+			// 必须带图标：iOS 标签栏给图标留了上半截，只设 Title 文字会被挤到下边显得小
+			var page = new T { Title = title, IconImageSource = icon };
 			return page;
 		}
 		catch (Exception ex)
@@ -49,6 +50,7 @@ public class App : Application
 			CrashGuard.Record(ex);
 			var error = CrashGuard.ErrorPage($"{title}页打开失败", ex);
 			error.Title = title;
+			error.IconImageSource = icon;
 			return error;
 		}
 	}
